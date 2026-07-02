@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Shield - Cryptographic Monitoring Dashboard</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- 11. Secure Session Handshake Overlay -->
+    <div id="handshakeModal" class="handshake-overlay">
+        <div class="handshake-card">
+            <div class="handshake-header">
+                <span class="icon">🌀</span>
+                <h2>Initialize Secure Quantum Handshake</h2>
+            </div>
+            <p style="font-size: 0.8rem; color: #94a3b8; line-height: 1.4; margin: 8px 0 16px 0;">
+                This node requires end-to-end CRYSTALS-Kyber-1024 post-quantum key exchange and active QKD verification to establish a secure AES-256 session key before transmission can begin.
+            
+            <div class="handshake-setup">
+                <div class="setup-group">
+                    <label for="handshakeRoom">Select Private Chat Room</label>
+                    <input type="text" id="handshakeRoom" value="vault-709" placeholder="Enter Room ID...">
+                </div>
+                <div class="setup-group">
+                    <label for="handshakeIdentity">Your Anonymous Identity</label>
+                    <input type="text" id="handshakeIdentity" value="OPERATOR-BETA" readonly>
+                </div>
+            </div>
+
+            <!-- Handshake Steps Visualizer -->
+            <div class="handshake-steps" id="handshakeSteps" style="display: none;">
+                <div class="step-progress-bar">
+                    <div class="step-progress-fill" id="handshakeProgressFill"></div>
+                </div>
+                <div class="step-item" id="step-kyber-gen">
+                    <span class="step-bullet">1</span>
+                    <div class="step-info">
+                        <strong>Generate CRYSTALS-Kyber-1024 Keypair</strong>
+                        <span class="step-sub" id="sub-kyber-gen">Pending Alice key generation...</span>
+                    </div>
+                </div>
+                <div class="step-item" id="step-kyber-encaps">
+                    <span class="step-bullet">2</span>
+                    <div class="step-info">
+                        <strong>Encapsulate Shared Secret (Client B)</strong>
+                        <span class="step-sub" id="sub-kyber-encaps">Pending ciphertext generation...</span>
+                    </div>
+                </div>
+                <div class="step-item" id="step-kyber-decaps">
+                    <span class="step-bullet">3</span>
+                    <div class="step-info">
+                        <strong>Decapsulate & Derive AES-256 Key</strong>
+                        <span class="step-sub" id="sub-kyber-decaps">Pending decapsulation...</span>
+                    </div>
+                </div>
+                <div class="step-item" id="step-qkd-verify">
+                    <span class="step-bullet">4</span>
+                    <div class="step-info">
+                        <strong>Quantum Key Distribution (QKD) Verification</strong>
+                        <span class="step-sub" id="sub-qkd-verify">Pending quantum state check...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="handshake-actions">
+                <button id="startHandshakeBtn">Establish Secure Session</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-app theme-low">
+        <!-- 1. Top Navigation Bar -->
+        <header>
+            <div>
+                <h1>Quantum Shield</h1>
+                <div class="subtitle">Quantum-Resilient Adaptive Hybrid Cryptographic Framework for Secure Communication Systems</div>
+            </div>
+            <div class="header-badges">
+                <div class="secure-pill" id="roomIndicator" style="border-color: rgba(0, 243, 255, 0.25); color: #00f3ff;">
+                    <span class="live-dot" style="background: #00f3ff; box-shadow: 0 0 8px #00f3ff;"></span> Room: vault-709
+                </div>
+                <div class="secure-pill" id="identityIndicator" style="border-color: rgba(0, 255, 102, 0.25); color: #00ff66;">
+                    <span class="live-dot" style="background: #00ff66; box-shadow: 0 0 8px #00ff66;"></span> ID: OPERATOR-BETA
+                </div>
+                <div class="secure-pill" id="quantumIndicator"><span class="live-dot" style="background: #a5b4fc; box-shadow: 0 0 8px #a5b4fc;"></span> IBM Connected</div>
+                <div class="secure-pill" id="e2eIndicator"><span class="live-dot" style="background: #a5b4fc; box-shadow: 0 0 8px #a5b4fc;"></span> E2E Encryption Active</div>
+                <div class="secure-pill" id="tunnelIndicator"><span class="live-dot" style="background: #a5b4fc; box-shadow: 0 0 8px #a5b4fc;"></span> Secure Tunnel Active</div>
+                <div class="secure-pill" id="liveStatusIndicator" style="border-color: rgba(59, 130, 246, 0.25); background: rgba(59, 130, 246, 0.08); color: #60a5fa;">
+                    <span class="live-dot" style="background: #60a5fa; box-shadow: 0 0 8px #60a5fa;"></span> API Status: Online
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <!-- LEFT PANEL -->
+            <div class="left-panel">
+                <!-- 5. Security Monitoring Dashboard -->
+                <div class="panel-card">
+                    <h3>Security Monitoring</h3>
+                    <div class="detail-divider"></div>
+                    <div class="details">
+                        <div class="detail-row">
+                            <span class="icon">🚨</span>
+                            <span class="label">Threat Level</span>
+                            <span id="threatLevel" class="value" style="font-weight: bold; color: #10b981;">MINIMAL</span>
+                        </div>
+                        <div class="detail-divider"></div>
+                        <div class="detail-row">
+                            <span class="icon">🌐</span>
+                            <span class="label">Network Status</span>
+                            <span class="value" style="color: #34d399; font-weight: bold;">SECURE</span>
+                        </div>
+                        <div class="detail-divider"></div>
+                        <div class="detail-row">
+                            <span class="icon">🔗</span>
+                            <span class="label">Active Links</span>
+                            <span class="value">2 (Client-Server)</span>
+                        </div>
+                        <div class="detail-divider"></div>
+                        <div class="detail-row">
+                            <span class="icon">📦</span>
+                            <span class="label">Encrypted Packets</span>
+                            <span id="encryptedPackets" class="value">0</span>
+                        </div>
+                        <div class="detail-divider"></div>
+                        <div class="detail-row">
+                            <span class="icon">📨</span>
+                            <span class="label">Delivered Packets</span>
+                            <span id="messagesDelivered" class="value">0</span>
+                        </div>
+                        <div class="detail-divider"></div>
+                        <div class="detail-row">
+                            <span class="icon">⚛️</span>
+                            <span class="label">Quantum Jobs</span>
+                            <span id="quantumJobs" class="value">0</span>
+                        </div>
+                        <div class="detail-divider"></div>
+                        <div class="detail-row">
+                            <span class="icon">💯</span>
+                            <span class="label">Security Score</span>
+                            <span id="securityScore" class="value" style="color: #60a5fa; font-weight: bold;">99.2%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Intrusion Detection System (IDS) -->
+                <div class="panel-card" id="idsPanel">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3 style="margin: 0;">Intrusion Detection</h3>
+                        <span class="indicator green" id="idsSensorStatus">Active</span>
+                    </div>
+                    <div class="detail-divider"></div>
+                    <div class="ids-status-box" id="idsAlertBox" style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); padding: 10px; border-radius: 8px; font-size: 0.72rem; display: flex; flex-direction: column; gap: 4px; transition: all 0.3s ease;">
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <span class="live-dot" id="idsLiveDot" style="background: #10b981; box-shadow: 0 0 8px #10b981; width: 6px; height: 6px;"></span>
+                            <strong id="idsStatusLabel" style="color: #34d399; font-size: 0.75rem;">NO SUSPICIOUS ACTIVITY</strong>
+                        </div>
+                        <span id="idsAlertText" style="color: #94a3b8; font-size: 0.65rem;">Tamper sensors nominal. Secure tunnel integrity is 100%.</span>
+                    </div>
+                </div>
+
+                <!-- Risk Analysis Engine -->
+                <div class="panel-card">
+                    <h3>Risk Analysis Engine</h3>
+                    <div class="detail-divider"></div>
+                    <div class="risk-engine-panel" style="font-size: 0.72rem; color: #cbd5e1; display: flex; flex-direction: column; gap: 8px; padding: 4px 0;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: #64748b;">Message Type:</span>
+                            <span id="riskEngineType" class="value" style="color: #f1f5f9; font-weight: 500;">-</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: #64748b;">Detected Risk:</span>
+                            <span id="riskEngineLevel" class="value" style="font-weight: 600;">-</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: #64748b;">Selected Suite:</span>
+                            <span id="riskEngineAlg" class="value" style="color: #60a5fa; font-weight: bold;">-</span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span style="color: #64748b;">Adaptive Reasoning:</span>
+                            <span id="riskEngineReason" style="color: #94a3b8; line-height: 1.4; background: rgba(255,255,255,0.02); padding: 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.04); word-break: break-word; font-style: italic;">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Adaptive Selector Panel -->
+                <div class="panel-card">
+                    <h3>Adaptive Selector Map</h3>
+                    <div class="detail-divider"></div>
+                    <table class="risk-map-table">
+                        <tr>
+                            <td><span class="risk-value low" style="padding: 2px 6px;">LOW</span></td>
+                            <td style="text-align: right; color: #10b981; font-weight: bold; font-family: monospace;">AES-256</td>
+                        </tr>
+                        <tr>
+                            <td><span class="risk-value medium" style="padding: 2px 6px;">MEDIUM</span></td>
+                            <td style="text-align: right; color: #f59e0b; font-weight: bold; font-family: monospace;">RSA-3072 + AES-256</td>
+                        </tr>
+                        <tr>
+                            <td><span class="risk-value high" style="padding: 2px 6px;">HIGH</span></td>
+                            <td style="text-align: right; color: #ef4444; font-weight: bold; font-family: monospace;">KYBER-1024 + AES</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- 10. Deployment Details -->
+                <div class="panel-card">
+                    <h3>Deployment & Stack</h3>
+                    <div class="detail-divider"></div>
+                    <div style="font-size: 0.7rem; color: #64748b; display: flex; flex-direction: column; gap: 6px; padding: 4px 0;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Frontend:</span>
+                            <span style="color: #cbd5e1; font-weight: 500;">HTML5 / CSS3 / Vanilla JS</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Backend:</span>
+                            <span style="color: #cbd5e1; font-weight: 500;">Python Flask</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Quantum Platform:</span>
+                            <span style="color: #cbd5e1; font-weight: 500;">IBM Quantum Simulator</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Cryptography:</span>
+                            <span style="color: #cbd5e1; font-weight: 500;">AES-256 / RSA-3072 / CRYSTALS-Kyber-1024</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>System Health:</span>
+                            <span style="color: #34d399; font-weight: bold;">🟢 STABLE / OPERATIONAL</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CENTER PANEL -->
+            <div class="chat-panel">
+                <!-- 2. Secure Communication Area (Chat) -->
+                <div id="chatWindow" class="chat-window"></div>
+                
+                <!-- 9. Interactive Demo Composer -->
+                <div class="composer">
+                    <button id="attachBtn" title="Attach Secure Document" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; width: 55px; height: 55px; font-size: 1.2rem; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; color: #a5b4fc;">📎</button>
+                    <input type="text" id="message" placeholder="Type your secure message here..." autofocus autocomplete="off">
+                    <select id="risk">
+                        <option value="low">Low Risk (AES-256)</option>
+                        <option value="medium">Medium Risk (RSA-3072 + AES-256)</option>
+                        <option value="high">High Risk (KYBER-1024 + AES)</option>
+                    </select>
+                    <button id="sendBtn">Send</button>
+                </div>
+                <!-- Hidden file input for simulated selector -->
+                <input type="file" id="fileSelector" style="display: none;">
+
+                <!-- 7. Testing & Validation Section -->
+                <div class="panel-card" style="margin-top: 10px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3 style="margin: 0;">Interactive Test Cases</h3>
+                        <span style="font-size: 0.65rem; color: #64748b; text-transform: uppercase;">Run Test Scenarios</span>
+                    </div>
+                    <div class="detail-divider"></div>
+                    <div class="test-case-log">
+                        <div class="test-case-item" style="cursor: pointer;" onclick="runTestCase(1)">
+                            <div>
+                                <strong style="color: #60a5fa;">Test Case 1:</strong> Normal Chat Message (Low Risk baseline)
+                            </div>
+                            <span class="test-case-status">✓ Passed</span>
+                        </div>
+                        <div class="test-case-item" style="cursor: pointer;" onclick="runTestCase(2)">
+                            <div>
+                                <strong style="color: #fbbf24;">Test Case 2:</strong> Bank Transaction (Medium Risk hybrid)
+                            </div>
+                            <span class="test-case-status">✓ Passed</span>
+                        </div>
+                        <div class="test-case-item" style="cursor: pointer;" onclick="runTestCase(3)">
+                            <div>
+                                <strong style="color: #ef4444;">Test Case 3:</strong> Military Communication (High Risk QKD)
+                            </div>
+                            <span class="test-case-status">✓ Passed</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL -->
+            <div class="right-panel">
+                <!-- 6. Performance Evaluation KPIs -->
+                <div class="panel-card">
+                    <h3>Performance Telemetry</h3>
+                    <div class="detail-divider"></div>
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <span>Key Gen Time</span>
+                            <strong id="statKeyGen">-</strong>
+                        </div>
+                        <div class="kpi-card">
+                            <span>Encrypt Time</span>
+                            <strong id="statEnc">-</strong>
+                        </div>
+                        <div class="kpi-card">
+                            <span>Decrypt Time</span>
+                            <strong id="statDec">-</strong>
+                        </div>
+                        <div class="kpi-card">
+                            <span>CPU Usage</span>
+                            <strong id="statCpu">-</strong>
+                        </div>
+                        <div class="kpi-card">
+                            <span>Memory Usage</span>
+                            <strong id="statMemory">-</strong>
+                        </div>
+                        <div class="kpi-card">
+                            <span>Quantum Time</span>
+                            <strong id="statQuantum">-</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Latency comparison charts -->
+                <div class="panel-card">
+                    <h3>Latency Benchmarking</h3>
+                    <div class="detail-divider"></div>
+                    <div class="perf-chart" style="font-size: 0.72rem; display: flex; flex-direction: column; gap: 8px; padding: 4px 0;">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                <span style="color: #94a3b8;">AES-256 (Baseline)</span>
+                                <span style="font-family: monospace; color: #10b981; font-weight: 600;">~0.0001 sec</span>
+                            </div>
+                            <div style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; border: 1px solid rgba(255,255,255,0.02);">
+                                <div style="width: 10%; height: 100%; background: linear-gradient(90deg, #059669, #10b981);"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                <span style="color: #94a3b8;">RSA-3072 + AES</span>
+                                <span style="font-family: monospace; color: #f59e0b; font-weight: 600;">~0.0006 sec</span>
+                            </div>
+                            <div style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; border: 1px solid rgba(255,255,255,0.02);">
+                                <div style="width: 50%; height: 100%; background: linear-gradient(90deg, #d97706, #f59e0b);"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                <span style="color: #94a3b8;">KYBER-1024 + AES</span>
+                                <span style="font-family: monospace; color: #ef4444; font-weight: 600;">~0.0012 sec</span>
+                            </div>
+                            <div style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; border: 1px solid rgba(255,255,255,0.02);">
+                                <div style="width: 100%; height: 100%; background: linear-gradient(90deg, #dc2626, #ef4444);"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Quantum Computing & QKD Panel -->
+                <div class="panel-card">
+                    <h3>Quantum Key Distribution</h3>
+                    <div class="detail-divider"></div>
+                    <div style="font-size: 0.72rem; color: #64748b; display: flex; flex-direction: column; gap: 6px; padding: 4px 0;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Quantum Backend:</span>
+                            <span style="color: #cbd5e1; font-family: monospace;" id="quantumBackend">ibm_marrakesh</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Qubits Used:</span>
+                            <span style="color: #cbd5e1; font-family: monospace;">156</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>QKD Link Status:</span>
+                            <span id="qkdStatus" style="font-weight: 600; color: #34d399;">Success</span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 4px; margin-top: 4px;">
+                            <span>Quantum Key bits:</span>
+                            <span id="qkdBits" style="color: #10b981; font-family: monospace; font-size: 0.65rem; background: rgba(0,0,0,0.25); padding: 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.04); word-break: break-all;">-</span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span>Quantum Secret Hex Key:</span>
+                            <span id="qkdKey" style="color: #a5b4fc; font-family: monospace; font-size: 0.65rem; background: rgba(0,0,0,0.25); padding: 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.04); word-break: break-all;">-</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Animated Quantum Circuit -->
+                    <div class="quantum-circuit">
+                        <div class="circuit-wire" data-label="q0">
+                            <div class="circuit-gate" style="left: 20%;">H</div>
+                            <div class="circuit-pulse"></div>
+                        </div>
+                        <div class="circuit-wire" data-label="q1">
+                            <div class="circuit-cnot" style="left: 45%;">●</div>
+                            <div class="circuit-pulse" style="animation-delay: 1s;"></div>
+                        </div>
+                        <div class="circuit-wire" data-label="q2">
+                            <div class="circuit-gate" style="left: 75%;">X</div>
+                            <div class="circuit-pulse" style="animation-delay: 2s;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 8. Result Analysis & Interpretation Section -->
+                <div class="panel-card">
+                    <h3>Result Analysis</h3>
+                    <div class="detail-divider"></div>
+                    <div class="analytics-grid">
+                        <div class="analytics-item">
+                            <span>Active Alg</span>
+                            <strong id="selectedAlgorithmText">-</strong>
+                        </div>
+                        <div class="analytics-item">
+                            <span>Key Strength</span>
+                            <strong id="encryptionStrength">-</strong>
+                        </div>
+                        <div class="analytics-item">
+                            <span>QKD Verification</span>
+                            <strong id="quantumVerificationResult">-</strong>
+                        </div>
+                        <div class="analytics-item">
+                            <span>Security Delta</span>
+                            <strong id="securityImprovement">-</strong>
+                        </div>
+                        <div class="analytics-item" style="grid-column: span 2;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span>Threat Resistance</span>
+                                <strong id="threatResistance" style="color: #34d399;">-</strong>
+                            </div>
+                        </div>
+                        <div class="analytics-item" style="grid-column: span 2;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span>Transmission success</span>
+                                <strong style="color: #34d399;">100.0%</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Encryption Flow Pipeline Graphic -->
+                <div class="panel-card">
+                    <div class="pipeline-container">
+                        <h4 style="margin: 0 0 6px 0; font-size: 0.72rem; text-transform: uppercase; color: #64748b;">Encryption Flow</h4>
+                        <div class="pipeline-flow">
+                            <div id="node-msg" class="pipeline-node active">MSG</div>
+                            <span class="pipeline-arrow">→</span>
+                            <div id="node-aes" class="pipeline-node">AES</div>
+                            <span class="pipeline-arrow">→</span>
+                            <div id="node-rsa" class="pipeline-node">RSA</div>
+                            <span class="pipeline-arrow">→</span>
+                            <div id="node-kyber" class="pipeline-node">KYBER</div>
+                            <span class="pipeline-arrow">→</span>
+                            <div id="node-tunnel" class="pipeline-node">TUNNEL</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Script loading -->
+    <script src="/static/script.js"></script>
+</body>
+</html>

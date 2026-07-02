@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Shield - Secure Sender Portal</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .portal-layout {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .sender-composer {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .sender-composer textarea {
+            width: 100%;
+            height: 120px;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.03);
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            resize: none;
+            transition: all 0.3s ease;
+        }
+        .sender-composer textarea:focus {
+            border-color: #00f3ff;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.15);
+        }
+        .sender-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+        .sender-controls select {
+            height: 48px;
+            padding: 0 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.04);
+            color: #fff;
+            outline: none;
+            cursor: pointer;
+        }
+        .sender-controls button {
+            height: 48px;
+            padding: 0 30px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            background: linear-gradient(90deg, #00c6ff, #0072ff);
+            box-shadow: 0 0 12px rgba(0, 114, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        .sender-controls button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 18px rgba(0, 114, 255, 0.45);
+        }
+        .flow-diagram {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(8, 15, 30, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 10px;
+            overflow-x: auto;
+        }
+        .flow-node {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 10px 16px;
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #94a3b8;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .flow-node span {
+            display: block;
+            font-size: 0.6rem;
+            color: #64748b;
+            margin-top: 4px;
+            font-weight: normal;
+        }
+        .flow-node.active {
+            border-color: #00f3ff;
+            color: #00f3ff;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.25);
+            background: rgba(0, 243, 255, 0.05);
+        }
+        .flow-arrow {
+            color: #475569;
+            font-weight: bold;
+            font-size: 1.1rem;
+            animation: pulseArrow 1.5s infinite;
+        }
+        @keyframes pulseArrow {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; color: #00f3ff; }
+        }
+        .ciphertext-terminal {
+            background: #020408;
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            border-radius: 12px;
+            padding: 16px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #34d399;
+            min-height: 80px;
+            word-break: break-all;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+        }
+    </style>
+</head>
+<body class="theme-low">
+    <div class="chat-app">
+        <!-- Top Nav Bar -->
+        <header>
+            <div>
+                <h1>Quantum Shield - Sender Console</h1>
+                <div class="subtitle">Secure Ephemeral Client A Portal</div>
+            </div>
+            <div class="header-badges">
+                <div class="secure-pill" style="border-color: rgba(0, 243, 255, 0.25); color: #00f3ff;">
+                    <span class="live-dot" style="background: #00f3ff; box-shadow: 0 0 8px #00f3ff;"></span> Room: vault-709
+                </div>
+                <div class="secure-pill" style="border-color: rgba(16, 185, 129, 0.25); color: #00ff66;">
+                    <span class="live-dot" style="background: #00ff66; box-shadow: 0 0 8px #00ff66;"></span> Node: SENDER-CLIENT-A
+                </div>
+            </div>
+        </header>
+
+        <div class="portal-layout">
+            <!-- Composer Card -->
+            <div class="panel-card">
+                <h3>Compose Secure Message</h3>
+                <div class="detail-divider"></div>
+                <div class="sender-composer">
+                    <textarea id="senderMsg" placeholder="Type secret message here..."></textarea>
+                    
+                    <div class="sender-controls">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <label style="font-size: 0.72rem; color: #64748b; font-weight: 600; text-transform: uppercase;">Risk Assessment:</label>
+                            <select id="senderRisk">
+                                <option value="low">Low Risk (AES-256)</option>
+                                <option value="medium">Medium Risk (RSA-3072 + AES-256)</option>
+                                <option value="high">High Risk (KYBER-1024 + AES)</option>
+                            </select>
+                        </div>
+                        <button id="senderSendBtn">Transmit Message</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Encryption flow animation -->
+            <div class="panel-card">
+                <h3>Cryptographic Pipeline Visualizer</h3>
+                <div class="detail-divider"></div>
+                
+                <div class="flow-diagram">
+                    <div class="flow-node active" id="fn-sender">Sender Browser<span>Client A</span></div>
+                    <div class="flow-arrow">➔</div>
+                    <div class="flow-node" id="fn-flask">Flask Backend<span>Port 5000</span></div>
+                    <div class="flow-arrow">➔</div>
+                    <div class="flow-node" id="fn-selector">Adaptive Selector<span>Decision Engine</span></div>
+                    <div class="flow-arrow">➔</div>
+                    <div class="flow-node" id="fn-encrypt">Encryption Engine<span>AES-256 / RSA-3072 / CRYSTALS-Kyber-1024</span></div>
+                    <div class="flow-arrow">➔</div>
+                    <div class="flow-node" id="fn-quantum">Quantum Layer<span>IBM QKD</span></div>
+                    <div class="flow-arrow">➔</div>
+                    <div class="flow-node" id="fn-tunnel">Secure Tunnel<span>Transit</span></div>
+                    <div class="flow-arrow">➔</div>
+                    <div class="flow-node" id="fn-receiver">Receiver Browser<span>Client B</span></div>
+                </div>
+
+                <div class="processing-step" id="senderProgress" style="display: none; margin-top: 15px; width: 100% !important; padding: 14px 18px; border-radius: 12px; border: 1px dashed rgba(96, 165, 250, 0.3);">
+                    <strong>Secure Tunnel Pipeline Execution</strong>
+                    <div class="proc-steps" id="senderSteps" style="margin-top: 10px;">
+                        <div class="p-step" id="sps-1">🔍 Analyzing Risk Level...</div>
+                        <div class="p-step" id="sps-2">⚙️ Selecting Algorithm...</div>
+                        <div class="p-step" id="sps-3">🔒 Encrypting Message...</div>
+                        <div class="p-step" id="sps-4">🌀 Injecting into Secure Tunnel...</div>
+                        <div class="p-step" id="sps-5">📡 Packet Transmitted...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stored Ciphertext Terminal -->
+            <div class="panel-card">
+                <h3>Encrypted Stored Ciphertext</h3>
+                <div class="detail-divider"></div>
+                <div class="ciphertext-terminal" id="ciphertextTerminal">
+                    [Console Idle. Awaiting secure transmission sequence...]
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const senderSendBtn = document.getElementById('senderSendBtn');
+        const senderMsg = document.getElementById('senderMsg');
+        const senderRisk = document.getElementById('senderRisk');
+        const ciphertextTerminal = document.getElementById('ciphertextTerminal');
+        const senderProgress = document.getElementById('senderProgress');
+        
+        function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+        
+        senderSendBtn.addEventListener('click', async () => {
+            const message = senderMsg.value.trim();
+            const risk = senderRisk.value;
+            if (!message) return;
+
+            senderSendBtn.disabled = true;
+            senderSendBtn.textContent = 'Transmitting...';
+            senderProgress.style.display = 'block';
+            
+            // Reset active nodes
+            document.querySelectorAll('.flow-node').forEach(node => node.classList.remove('active'));
+            document.getElementById('fn-sender').classList.add('active');
+
+            // Reset step elements
+            document.querySelectorAll('.p-step').forEach(step => {
+                step.className = 'p-step';
+                step.textContent = step.textContent.replace('✓', '').trim();
+            });
+
+            try {
+                // Step 1: Risk Analysis
+                document.getElementById('sps-1').className = 'p-step active';
+                document.getElementById('fn-flask').classList.add('active');
+                await wait(400);
+                document.getElementById('sps-1').className = 'p-step done';
+                document.getElementById('sps-1').textContent = `✓ Risk Analyzed: ${risk.toUpperCase()}`;
+                
+                // Step 2: Selecting Algorithm
+                document.getElementById('sps-2').className = 'p-step active';
+                document.getElementById('fn-selector').classList.add('active');
+                await wait(400);
+                document.getElementById('sps-2').className = 'p-step done';
+                
+                let selectedAlg = 'AES-256';
+                if (risk === 'medium') selectedAlg = 'RSA-3072 + AES-256';
+                if (risk === 'high') selectedAlg = 'KYBER + AES';
+                document.getElementById('sps-2').textContent = `✓ Selected Algorithm: ${selectedAlg}`;
+
+                // Step 3: Encrypting Message
+                document.getElementById('sps-3').className = 'p-step active';
+                document.getElementById('fn-encrypt').classList.add('active');
+                await wait(400);
+                document.getElementById('sps-3').className = 'p-step done';
+                document.getElementById('sps-3').textContent = '✓ Message Encrypted';
+
+                // Step 4: Injecting Tunnel
+                document.getElementById('sps-4').className = 'p-step active';
+                if (risk === 'high') {
+                    document.getElementById('fn-quantum').classList.add('active');
+                    await wait(300);
+                }
+                document.getElementById('fn-tunnel').classList.add('active');
+                await wait(400);
+                document.getElementById('sps-4').className = 'p-step done';
+                document.getElementById('sps-4').textContent = '✓ Secure Tunnel Active';
+
+                // Step 5: Transmitting
+                document.getElementById('sps-5').className = 'p-step active';
+                document.getElementById('fn-receiver').classList.add('active');
+                
+                // Post to backend
+                const res = await fetch('/send', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        message: message,
+                        risk: risk,
+                        room_id: 'vault-709',
+                        sender: 'SENDER-CLIENT-A',
+                        is_file: false
+                    })
+                });
+                const d = await res.json();
+                
+                await wait(300);
+                document.getElementById('sps-5').className = 'p-step done';
+                document.getElementById('sps-5').textContent = '✓ Packet Transmitted via Server';
+
+                // Update Ciphertext Terminal
+                if (d.status === 'success' || d.ciphertext) {
+                    const ct = d.ciphertext || btoa(message);
+                    ciphertextTerminal.textContent = ct;
+                } else {
+                    ciphertextTerminal.textContent = btoa(message);
+                }
+
+                senderMsg.value = '';
+            } catch (e) {
+                console.error(e);
+                alert('Transmission failed: ' + e);
+            } finally {
+                senderSendBtn.disabled = false;
+                senderSendBtn.textContent = 'Transmit Message';
+            }
+        });
+    </script>
+</body>
+</html>

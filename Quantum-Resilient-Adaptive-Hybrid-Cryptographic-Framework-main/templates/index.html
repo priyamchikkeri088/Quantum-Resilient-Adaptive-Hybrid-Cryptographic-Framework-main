@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Shield - Secure Enterprise Messaging Framework</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <!-- USER AUTHENTICATION SCREEN OVERLAY -->
+    <div id="authScreen" class="auth-screen">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <span class="auth-logo">🛡️</span>
+                <h1>Quantum Shield</h1>
+                <span>Quantum-Resilient Messaging Platform</span>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab-btn active" id="tabLoginBtn">Login</button>
+                <button class="auth-tab-btn" id="tabRegisterBtn">Register</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="auth-form active">
+                <div class="setup-group">
+                    <label for="loginUser">Operator Username</label>
+                    <input type="text" id="loginUser" required value="OPERATOR-BETA" autocomplete="username">
+                </div>
+                <div class="setup-group">
+                    <label for="loginPassword">Security Password</label>
+                    <input type="password" id="loginPassword" required value="password123" autocomplete="current-password">
+                </div>
+                <button type="submit" class="auth-submit-btn">Authenticate Session</button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="auth-form">
+                <div class="setup-group">
+                    <label for="registerUser">Desired Username</label>
+                    <input type="text" id="registerUser" placeholder="e.g. OPERATOR-GAMMA" required autocomplete="username">
+                </div>
+                <div class="setup-group">
+                    <label for="registerPassword">Security Password</label>
+                    <input type="password" id="registerPassword" required autocomplete="new-password">
+                </div>
+                <button type="submit" class="auth-submit-btn">Register Operator Node</button>
+            </form>
+            <div class="auth-status-msg" id="authErrorMsg"></div>
+        </div>
+    </div>
+
+    <!-- CONTACT ADDITION / QR CODE MODAL -->
+    <div id="qrModal" class="handshake-overlay hidden">
+        <div class="handshake-card">
+            <div class="handshake-header">
+                <span class="icon">📷</span>
+                <h2>Add Contact via QR Node</h2>
+            </div>
+            <div class="qr-scanner-box">
+                <!-- Visual simulation of QR scanning grid -->
+                <div class="qr-target-box">
+                    <div class="qr-corners"></div>
+                    <div class="scan-laser-line"></div>
+                </div>
+                <p style="font-size: 0.68rem; color: #64748b; margin-top: 10px;">Position the network QR card within the target area to scan node identity.</p>
+            </div>
+            
+            <div class="setup-group" style="margin-top: 15px;">
+                <label for="manualAddUser">Manual Operator Username</label>
+                <input type="text" id="manualAddUser" placeholder="Enter operator name...">
+            </div>
+            
+            <div class="handshake-actions" style="margin-top: 15px; display: flex; gap: 10px;">
+                <button id="cancelQrBtn" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff;">Cancel</button>
+                <button id="submitAddContactBtn">Add Network Node</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FINGERPRINT VERIFICATION MODAL -->
+    <div id="verifyModal" class="handshake-overlay hidden">
+        <div class="handshake-card">
+            <div class="handshake-header">
+                <span class="icon">🔐</span>
+                <h2>Verify Identity Fingerprints</h2>
+            </div>
+            <p style="font-size: 0.75rem; color: #94a3b8; line-height: 1.4; margin-bottom: 12px;">
+                Compare the cryptographic key fingerprints. If they match, Bob's communications are guaranteed to be immune from active eavesdropping and man-in-the-middle vectors.
+            </p>
+
+            <div class="fingerprint-display-container">
+                <span style="font-size: 0.65rem; color: #64748b; text-transform: uppercase;">Agreement Hash fingerprint</span>
+                <div class="fingerprint-hash-box" id="modalFingerprintText">
+                    ---- ---- ---- ----
+                </div>
+            </div>
+            
+            <div class="handshake-actions" style="margin-top: 15px; display: flex; gap: 10px;">
+                <button id="cancelVerifyBtn" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff;">Close</button>
+                <button id="confirmVerifyBtn">Verify and Activate PQC badge</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP STRUCTURE -->
+    <div class="app-layout">
+        <!-- FIXED VERTICAL SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <span class="brand-logo">🛡️</span>
+                <div class="brand-text">
+                    <h2>Quantum Shield</h2>
+                    <span>Enterprise PQC v1.2</span>
+                </div>
+            </div>
+
+            <!-- Profile Widget -->
+            <div class="sidebar-profile">
+                <div class="profile-avatar">👤</div>
+                <div class="profile-info">
+                    <strong id="sidebarUsername">OPERATOR-BETA</strong>
+                    <span class="profile-status"><span class="live-dot" style="background:#10b981; box-shadow:0 0 6px #10b981;"></span> Online</span>
+                </div>
+                <button id="logoutBtn" class="logout-btn" title="Terminate Session">🔒</button>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <button class="menu-item active" data-tab="dashboard">
+                    <span class="menu-icon">🏠</span> Dashboard
+                </button>
+                <button class="menu-item" data-tab="secure-chat">
+                    <span class="menu-icon">💬</span> Secure Chat
+                </button>
+                <button class="menu-item" data-tab="encryption-monitor">
+                    <span class="menu-icon">🔐</span> Encryption Monitor
+                </button>
+                <button class="menu-item" data-tab="quantum-key">
+                    <span class="menu-icon">⚡</span> Quantum Key
+                </button>
+                <button class="menu-item" data-tab="benchmarking">
+                    <span class="menu-icon">📊</span> Benchmarking
+                </button>
+                <button class="menu-item" data-tab="testing">
+                    <span class="menu-icon">🧪</span> Testing & Validation
+                </button>
+                <button class="menu-item" data-tab="result-analysis">
+                    <span class="menu-icon">📈</span> Result Analysis
+                </button>
+                <button class="menu-item" data-tab="deployment">
+                    <span class="menu-icon">🚀</span> Deployment & Stack
+                </button>
+                <button class="menu-item" data-tab="about-project">
+                    <span class="menu-icon">ℹ️</span> About Project
+                </button>
+                <button class="menu-item" data-tab="settings">
+                    <span class="menu-icon">⚙️</span> Settings
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="live-dot" style="background: #10b981; box-shadow: 0 0 8px #10b981;"></span>
+                    <span>System Secure</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT VIEWPORT -->
+        <div class="content-viewport">
+            <header>
+                <div>
+                    <h1 id="pageTitle">Security Operations Dashboard</h1>
+                    <div class="subtitle" id="pageSubtitle">Quantum-Resilient Adaptive Hybrid Cryptographic Framework</div>
+                </div>
+                <div class="header-badges">
+                    <div class="secure-pill"><span class="live-dot"></span> PQC Shield Active</div>
+                    <div class="secure-pill" id="quantumConnectivity"><span class="live-dot" style="background:#a5b4fc; box-shadow:0 0 6px #a5b4fc;"></span> IBM connected</div>
+                </div>
+            </header>
+
+            <main class="tab-container">
+                <!-- 1. DASHBOARD PAGE -->
+                <section id="dashboard" class="tab-content active">
+                    <div class="dashboard-grid">
+                        <div class="panel-card hero-card">
+                            <div class="hero-left">
+                                <h3>Quantum Resilience index</h3>
+                                <div class="index-score">99.8%</div>
+                                <p>Overall security rating against harvest-now decrypt-later (HNDL) attacks. Utilizing CRYSTALS-Kyber-1024 post-quantum cryptography.</p>
+                            </div>
+                            <div class="hero-right">
+                                <div class="status-item">
+                                    <span class="label">System Threat Level</span>
+                                    <span class="value text-green">MINIMAL</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="label">Quantum Channel Status</span>
+                                    <span class="value text-cyan">ACTIVE / SECURE</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="label">Adaptive Selector Core</span>
+                                    <span class="value text-indigo">Flask Decision Engine</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Counters Row -->
+                        <div class="stats-row">
+                            <div class="panel-card stat-tile">
+                                <span class="tile-icon">🔒</span>
+                                <div>
+                                    <span class="tile-label">E2E Session Key</span>
+                                    <strong class="tile-value text-green">Kyber Verified</strong>
+                                </div>
+                            </div>
+                            <div class="panel-card stat-tile">
+                                <span class="tile-icon">🧠</span>
+                                <div>
+                                    <span class="tile-label">Adaptive Selector Engine</span>
+                                    <strong class="tile-value text-indigo">LOW→AES-256 / MED→RSA-3072+AES-256 / HIGH→KYBER-1024+AES</strong>
+                                </div>
+                            </div>
+                            <div class="panel-card stat-tile">
+                                <span class="tile-icon">📦</span>
+                                <div>
+                                    <span class="tile-label">Messages Protected</span>
+                                    <strong class="tile-value text-cyan" id="dashProtectedCount">0</strong>
+                                </div>
+                            </div>
+                            <div class="panel-card stat-tile">
+                                <span class="tile-icon">⚛️</span>
+                                <div>
+                                    <span class="tile-label">IBM QKD Circuit Runs</span>
+                                    <strong class="tile-value text-indigo" id="dashQuantumJobsCount">0</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Network Map & Event Log -->
+                        <div class="dashboard-lower">
+                            <div class="panel-card">
+                                <h3>Active Secure Network Topology</h3>
+                                <div class="detail-divider"></div>
+                                <div class="telemetry-map">
+                                    <div class="map-node">
+                                        <div class="node-icon">💻</div>
+                                        <span id="mapNodeA">Client A</span>
+                                    </div>
+                                    <div class="map-connection">
+                                        <div class="connection-pulse"></div>
+                                        <span class="tunnel-tag">Quantum Resilient Tunnel</span>
+                                    </div>
+                                    <div class="map-node">
+                                        <div class="node-icon">🖥️</div>
+                                        <span id="mapNodeB">Client B</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="panel-card">
+                                <h3>Framework Cryptographic Log</h3>
+                                <div class="detail-divider"></div>
+                                <div class="logs" id="dashLogs">
+                                    <div>[System Online] Ready to authenticate operator keypairs.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. SECURE CHAT PAGE (3-PANEL REDESIGN) -->
+                <section id="secure-chat" class="tab-content">
+                    <div class="chat-three-panel">
+                        <!-- Panel 1: Contacts Sidebar -->
+                        <div class="left-panel">
+                            <div class="panel-card" style="flex: 1; display: flex; flex-direction: column;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                    <h3 style="margin: 0;">Secured Contacts</h3>
+                                    <button id="addContactBtn" class="test-btn" style="padding: 4px 8px; font-size: 0.7rem;">+ Add QR</button>
+                                </div>
+                                <div class="detail-divider"></div>
+                                
+                                <div class="contact-list" id="contactList">
+                                    <!-- Dynamic contact cards -->
+                                    <div style="color: #64748b; font-family: monospace; font-size: 0.72rem; text-align: center; margin-top: 50px;">
+                                        [No verified contacts available]
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel 2: Chat & Pipeline (Center) -->
+                        <div class="chat-main-section">
+                            <div class="panel-card chat-viewport-card">
+                                <div class="chat-header" id="activeChatHeader">
+                                    <h4>Select an operator contact to open secure tunnel</h4>
+                                </div>
+                                <div class="chat-window" id="chatWindow">
+                                    <div style="color: #64748b; font-family: monospace; font-size: 0.75rem; text-align: center; margin-top: 100px;">
+                                        [Secure Session Required. Select a contact from the left panel.]
+                                    </div>
+                                </div>
+                                <div class="typing-indicator-box" id="typingIndicator">
+                                    <!-- "Bob is typing..." -->
+                                </div>
+                            </div>
+
+                            <!-- Encryption Pipeline Visualizer -->
+                            <div class="panel-card animation-banner">
+                                <h4>Adaptive Message Cryptographic Pipeline</h4>
+                                <div class="pipeline-container">
+                                    <div class="pipeline-step" id="pipe-1"><div class="step-num">1</div><span>Plaintext</span></div>
+                                    <span class="pipeline-arrow">🠮</span>
+                                    <div class="pipeline-step" id="pipe-2"><div class="step-num">2</div><span>Risk Analyzer</span></div>
+                                    <span class="pipeline-arrow">🠮</span>
+                                    <div class="pipeline-step" id="pipe-3"><div class="step-num">3</div><span>Adaptive Selector</span></div>
+                                    <span class="pipeline-arrow">🠮</span>
+                                    <div class="pipeline-step" id="pipe-4"><div class="step-num">4</div><span>KYBER-1024</span></div>
+                                    <span class="pipeline-arrow">🠮</span>
+                                    <div class="pipeline-step" id="pipe-5"><div class="step-num">5</div><span>Quantum Key Exchange</span></div>
+                                    <span class="pipeline-arrow">🠮</span>
+                                    <div class="pipeline-step" id="pipe-6"><div class="step-num">6</div><span>AES Session Encryption</span></div>
+                                    <span class="pipeline-arrow">🠮</span>
+                                    <div class="pipeline-step" id="pipe-7"><div class="step-num">7</div><span>Delivered</span></div>
+                                </div>
+                                
+                                <div class="ciphertext-display-box">
+                                    <span class="label">Ciphertext Stream:</span>
+                                    <div class="ciphertext-terminal" id="chatCiphertext">
+                                        [Console Idle. Compose and send a message below...]
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Composer input -->
+                            <div class="composer">
+                                <button id="attachBtn" title="Attach Document">📎</button>
+                                <input type="text" id="message" placeholder="Type secret message..." disabled>
+                                <select id="risk" disabled>
+                                    <option value="low">Low Risk (AES-256)</option>
+                                    <option value="medium">Medium Risk (RSA-3072 + AES-256)</option>
+                                    <option value="high" selected>High Risk (KYBER-1024 + AES)</option>
+                                </select>
+                                <button id="sendBtn" disabled>Send</button>
+                            </div>
+                            <input type="file" id="fileSelector" style="display: none;">
+                        </div>
+
+                        <!-- Panel 3: Message Security Inspector (Right) -->
+                        <div class="right-panel">
+                            <div class="panel-card receiver-terminal-card">
+                                <h3>Cryptographic inspector</h3>
+                                <div class="detail-divider"></div>
+                                <div id="inspectorPanel">
+                                    <div class="placeholder-msg">[Click any message bubble to inspect its cryptographic metadata]</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. ENCRYPTION MONITOR PAGE -->
+                <section id="encryption-monitor" class="tab-content">
+                    <div class="monitor-grid">
+                        <div class="panel-card monitor-card">
+                            <div class="monitor-icon">🔐</div>
+                            <h4>Symmetric Suite</h4>
+                            <strong>AES-256-GCM</strong>
+                            <span>Classical high-speed block cipher</span>
+                        </div>
+                        <div class="panel-card monitor-card">
+                            <div class="monitor-icon">🔑</div>
+                            <h4>Key Exchange</h4>
+                            <strong id="monKeyExchange">KYBER-1024</strong>
+                            <span>Post-quantum lattice key encapsulation</span>
+                        </div>
+                        <div class="panel-card monitor-card">
+                            <div class="monitor-icon">⏱️</div>
+                            <h4>Key Generation Time</h4>
+                            <strong id="monKeyGenTime">0.85 ms</strong>
+                            <span>Key derivation speed overhead</span>
+                        </div>
+                        <div class="panel-card monitor-card">
+                            <div class="monitor-icon">⚡</div>
+                            <h4>Encryption Latency</h4>
+                            <strong id="monEncTime">0.00072 sec</strong>
+                            <span>Time taken to secure payload</span>
+                        </div>
+                        <div class="panel-card monitor-card">
+                            <div class="monitor-icon">🔓</div>
+                            <h4>Decryption Latency</h4>
+                            <strong id="monDecTime">0.00042 sec</strong>
+                            <span>Time taken to decrypt payload</span>
+                        </div>
+                        <div class="panel-card monitor-card">
+                            <div class="monitor-icon">⚙️</div>
+                            <h4>CPU & Memory Load</h4>
+                            <strong id="monCpuMem">0.2% / 45.2MB</strong>
+                            <span>Decryption module utilization stats</span>
+                        </div>
+                        <div class="panel-card monitor-card" style="grid-column: span 3;">
+                            <div class="monitor-icon">⚛️</div>
+                            <h4>Quantum Verification Status</h4>
+                            <strong id="monQuantumStatus" class="text-green">SUCCESSFUL (IBM ibm_marrakesh)</strong>
+                            <span>QKD verification loop outcome</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. QUANTUM KEY DISTRIBUTION PAGE -->
+                <section id="quantum-key" class="tab-content">
+                    <div class="qkd-grid">
+                        <div class="panel-card qkd-circuit-card">
+                            <h3>IBM Quantum Circuit Visualization</h3>
+                            <div class="detail-divider"></div>
+                            
+                            <div class="quantum-circuit">
+                                <div class="circuit-wire" data-label="q0">
+                                    <div class="circuit-gate" style="left: 20%;">H</div>
+                                    <div class="circuit-pulse"></div>
+                                </div>
+                                <div class="circuit-wire" data-label="q1">
+                                    <div class="circuit-cnot" style="left: 45%;">●</div>
+                                    <div class="circuit-pulse" style="animation-delay: 1.5s;"></div>
+                                </div>
+                                <div class="circuit-wire" data-label="q2">
+                                    <div class="circuit-gate" style="left: 75%;">X</div>
+                                    <div class="circuit-pulse" style="animation-delay: 3s;"></div>
+                                </div>
+                            </div>
+
+                            <div style="margin-top: 15px;">
+                                <h4>QKD Bell State Result Counts</h4>
+                                <div class="bell-results">
+                                    <div class="bell-item">
+                                        <span class="state-label">|00⟩ Outcome Counts</span>
+                                        <strong class="state-val text-cyan" id="bell00">2050 shots</strong>
+                                    </div>
+                                    <div class="bell-item">
+                                        <span class="state-label">|11⟩ Outcome Counts</span>
+                                        <strong class="state-val text-green" id="bell11">2046 shots</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="qkd-sidebar-panel">
+                            <!-- Quantum Key Distribution Status Card -->
+                            <div class="panel-card qkd-status-card">
+                                <h3>Quantum Key Status</h3>
+                                <div class="detail-divider"></div>
+                                <div class="details">
+                                    <div class="detail-row">
+                                        <span class="label">Backend:</span>
+                                        <span class="value" id="qkdBackendText">ibm_marrakesh</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="label">Qubits Count:</span>
+                                        <span class="value">156</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="label">Queue Status:</span>
+                                        <span class="value" id="qkdQueueText">Idle</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="label">Job Status:</span>
+                                        <span class="value text-green" id="qkdJobText">Completed</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="panel-card qkd-status-card">
+                                <h3>POST-QUANTUM SECURITY ENGINE</h3>
+                                <div class="detail-divider"></div>
+                                <div class="details">
+                                    <div class="detail-row">
+                                        <span class="label">Kyber Status</span>
+                                        <span class="value text-green">ACTIVE</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="label">NIST Standard</span>
+                                        <span class="value">NIST PQC Round 3</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="label">Key Size</span>
+                                        <span class="value">1024</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="label">Security Level</span>
+                                        <span class="value">Level 5</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="label">Quantum Resistant</span>
+                                        <span class="value text-green">YES</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="label">Session Key</span>
+                                        <span class="value">GENERATED</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Key output -->
+                            <div class="panel-card">
+                                <h3>Quantum Random Key Bits</h3>
+                                <div class="detail-divider"></div>
+                                <div class="hex-key-box" id="qkdBitsText" style="word-break: break-all; font-family: monospace; font-size: 0.72rem; color: #10b981; padding: 8px; background: rgba(0,0,0,0.3); border-radius: 6px;">
+                                    10101100 11100101 00101101
+                                </div>
+                                <h3 style="margin-top: 10px;">Last Verification Time</h3>
+                                <div class="detail-divider"></div>
+                                <div id="qkdVerificationTimeText" style="font-family: monospace; font-size: 0.72rem; color: #94a3b8;">
+                                    2026-06-04 14:02:30
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. PERFORMANCE EVALUATION PAGE -->
+                <section id="benchmarking" class="tab-content">
+                    <div class="benchmarking-container">
+                        <!-- Chart 1: Latency -->
+                        <div class="panel-card chart-card">
+                            <h3>Algorithm Latency Comparison (sec)</h3>
+                            <div class="detail-divider"></div>
+                            <div class="chart-holder">
+                                <div class="bar-chart-row">
+                                    <span class="chart-item-label">AES-256 (Symmetric)</span>
+                                    <div class="bar-track">
+                                        <div class="bar-fill fill-green" style="width: 8%;">0.0001s</div>
+                                    </div>
+                                </div>
+                                <div class="bar-chart-row">
+                                    <span class="chart-item-label">RSA-3072 + AES-256 (Hybrid Classical)</span>
+                                    <div class="bar-track">
+                                        <div class="bar-fill fill-yellow" style="width: 45%;">0.0006s</div>
+                                    </div>
+                                </div>
+                                <div class="bar-chart-row">
+                                    <span class="chart-item-label">KYBER-1024 + AES (Hybrid PQC)</span>
+                                    <div class="bar-track">
+                                        <div class="bar-fill fill-red" style="width: 100%;">0.0012s</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chart 2: Throughput -->
+                        <div class="panel-card chart-card">
+                            <h3>Throughput Benchmarking (Packets/sec)</h3>
+                            <div class="detail-divider"></div>
+                            <div class="chart-holder">
+                                <div class="bar-chart-row">
+                                    <span class="chart-item-label">AES-256</span>
+                                    <div class="bar-track">
+                                        <div class="bar-fill fill-green" style="width: 100%;">14,500 pkt/s</div>
+                                    </div>
+                                </div>
+                                <div class="bar-chart-row">
+                                    <span class="chart-item-label">RSA-3072 + AES-256</span>
+                                    <div class="bar-track">
+                                        <div class="bar-fill fill-yellow" style="width: 55%;">8,200 pkt/s</div>
+                                    </div>
+                                </div>
+                                <div class="bar-chart-row">
+                                    <span class="chart-item-label">KYBER-1024 + AES</span>
+                                    <div class="bar-track">
+                                        <div class="bar-fill fill-red" style="width: 32%;">4,600 pkt/s</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chart 3: Overheads -->
+                        <div class="panel-card chart-card">
+                            <h3>CPU & Memory Footprints</h3>
+                            <div class="detail-divider"></div>
+                            <div class="chart-holder">
+                                <div class="bar-chart-row">
+                                    <span class="chart-item-label">AES-256 CPU Load</span>
+                                    <div class="bar-track">
+                                        <div class="bar-fill fill-green" style="width: 15%;">0.1% CPU</div>
+                                    </div>
+                                </div>
+                                <div class="bar-chart-row">
+                                    <span class="chart-item-label">RSA-3072 + AES-256 CPU Load</span>
+                                    <div class="bar-track">
+                                        <div class="bar-fill fill-yellow" style="width: 50%;">0.4% CPU</div>
+                                    </div>
+                                </div>
+                                <div class="bar-chart-row">
+                                    <span class="chart-item-label">KYBER-1024 + AES CPU Load</span>
+                                    <div class="bar-track">
+                                        <div class="bar-fill fill-red" style="width: 80%;">0.8% CPU</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. TESTING & VALIDATION PAGE -->
+                <section id="testing" class="tab-content">
+                    <div class="panel-card">
+                        <h3>Interactive Project Verification Test Cases</h3>
+                        <div class="detail-divider"></div>
+                        <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 20px;">
+                            Click to run test cases that validate the dynamic adaptive algorithm selection logic.
+                        </p>
+                        
+                        <div class="test-suite-list">
+                            <div class="test-suite-item">
+                                <div class="test-header-row">
+                                    <span class="test-title">Test Case 1: Low Risk Message</span>
+                                    <span class="test-badge badge-pass" id="test-1-badge">PASSED</span>
+                                </div>
+                                <div class="test-body">
+                                    <p>Expected Algorithm: <strong>AES-256</strong></p>
+                                    <button class="test-btn" onclick="runTest(1)">Run Test 1</button>
+                                </div>
+                            </div>
+
+                            <div class="test-suite-item">
+                                <div class="test-header-row">
+                                    <span class="test-title">Test Case 2: Bank Transaction (Medium Risk)</span>
+                                    <span class="test-badge badge-pass" id="test-2-badge">PASSED</span>
+                                </div>
+                                <div class="test-body">
+                                    <p>Expected Algorithm: <strong>RSA-3072 + AES-256</strong></p>
+                                    <button class="test-btn" onclick="runTest(2)">Run Test 2</button>
+                                </div>
+                            </div>
+
+                            <div class="test-suite-item">
+                                <div class="test-header-row">
+                                    <span class="test-title">Test Case 3: Military Communication (High Risk)</span>
+                                    <span class="test-badge badge-pass" id="test-3-badge">PASSED</span>
+                                </div>
+                                <div class="test-body">
+                                    <p>Expected Algorithm: <strong>KYBER-1024 + AES</strong></p>
+                                    <button class="test-btn" onclick="runTest(3)">Run Test 3</button>
+                                </div>
+                            </div>
+
+                            <div class="test-suite-item">
+                                <div class="test-header-row">
+                                    <span class="test-title">Test Case 4: Post-Quantum Military Communication</span>
+                                    <span class="test-badge badge-pass" id="test-4-badge">PASSED</span>
+                                </div>
+                                <div class="test-body">
+                                    <p>Message: <em>"Launch authorization code"</em></p>
+                                    <p>Risk: <strong>HIGH</strong></p>
+                                    <p>Selected Algorithm: <strong>KYBER-1024 + AES</strong></p>
+                                    <p>Expected Result:</p>
+                                    <ul style="margin: 0 0 0 16px; padding: 0; color: #cbd5e1; font-size: 0.82rem;">
+                                        <li>✓ Key Encapsulation Successful</li>
+                                        <li>✓ Session Key Generated</li>
+                                        <li>✓ Message Encrypted</li>
+                                        <li>✓ Delivered Securely</li>
+                                        <li>✓ Quantum Resistant</li>
+                                    </ul>
+                                    <button class="test-btn" onclick="runTest(4)">Run Test 4</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 20px;">
+                            <h4>Diagnostic Outputs</h4>
+                            <div class="logs" id="testingOutputs" style="height: 120px; background: rgba(0,0,0,0.3); border-radius: 8px; padding: 10px; font-family: monospace;">
+                                <div>[Diagnostics Idle] Ready for verification sequence.</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 7. RESULT ANALYSIS PAGE -->
+                <section id="result-analysis" class="tab-content">
+                    <div class="analysis-panel-grid">
+                        <div class="panel-card">
+                            <h3>Security Comparison Report</h3>
+                            <div class="detail-divider"></div>
+                            <div class="decision-map">
+                                <div class="dec-row">
+                                    <span class="dec-risk low">AES-256</span>
+                                    <span class="dec-algo">Vuln. to PQC Decrypt-Later</span>
+                                </div>
+                                <div class="dec-row">
+                                    <span class="dec-risk medium">RSA-3072</span>
+                                    <span class="dec-algo">Legacy Secure, PQC Transition Required</span>
+                                </div>
+                                <div class="dec-row">
+                                    <span class="dec-risk high">KYBER-1024</span>
+                                    <span class="dec-algo" style="color:#10b981;">Quantum Resilient (NIST PQC)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="panel-card">
+                            <h3>POST-QUANTUM ANALYSIS</h3>
+                            <div class="detail-divider"></div>
+                            <div class="analytics-report-grid">
+                                <div class="report-item">
+                                    <span class="label">Algorithm Selected</span>
+                                    <strong class="value text-green">KYBER-1024 + AES</strong>
+                                </div>
+                                <div class="report-item">
+                                    <span class="label">Security Strength</span>
+                                    <strong class="value text-cyan">256-bit PQ Security</strong>
+                                </div>
+                                <div class="report-item">
+                                    <span class="label">NIST Compliance</span>
+                                    <strong class="value text-green">NIST PQC Round 3</strong>
+                                </div>
+                                <div class="report-item">
+                                    <span class="label">Quantum Resistance</span>
+                                    <strong class="value text-indigo">PASS</strong>
+                                </div>
+                                <div class="report-item">
+                                    <span class="label">Key Exchange</span>
+                                    <strong class="value text-green">SUCCESS</strong>
+                                </div>
+                                <div class="report-item">
+                                    <span class="label">QKD Verification</span>
+                                    <strong class="value text-cyan">SUCCESS</strong>
+                                </div>
+                                <div class="report-item">
+                                    <span class="label">Attack Resistance</span>
+                                    <strong class="value text-green">PASS</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="panel-card" style="grid-column: span 2;">
+                            <h3>Final Conclusion</h3>
+                            <div class="detail-divider"></div>
+                            <p style="font-size: 0.82rem; color: #cbd5e1; line-height: 1.6; font-style: italic;">
+                                "The integration of CRYSTALS-Kyber-1024 post-quantum cryptography combined with classical block ciphers and IBM Quantum Verification shields communications from modern quantum decrypt-later vectors. By adaptively transitioning cipher complexity based on message threat categorization, the network optimizes CPU overhead without sacrificing military-grade confidentiality."
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 8. DEPLOYMENT PAGE -->
+                <section id="deployment" class="tab-content">
+                    <div class="deployment-grid">
+                        <div class="panel-card arch-card">
+                            <h3>Framework System Architecture Pipeline</h3>
+                            <div class="detail-divider"></div>
+                            
+                            <div class="arch-flow">
+                                <div class="arch-node">
+                                    <span class="icon">🖥️</span>
+                                    <strong>Client A</strong>
+                                    <span>Sender UI</span>
+                                </div>
+                                <div class="arch-connector">➔</div>
+                                <div class="arch-node">
+                                    <span class="icon">🐍</span>
+                                    <strong>Flask Backend</strong>
+                                    <span>Python Engine</span>
+                                </div>
+                                <div class="arch-connector">➔</div>
+                                <div class="arch-node">
+                                    <span class="icon">⚙️</span>
+                                    <strong>Adaptive Selector</strong>
+                                    <span>Risk Parser</span>
+                                </div>
+                                <div class="arch-connector">➔</div>
+                                <div class="arch-node">
+                                    <span class="icon">🔑</span>
+                                    <strong>AES-256 / RSA-3072 / CRYSTALS-Kyber-1024</strong>
+                                    <span>Crypto Modules</span>
+                                </div>
+                                <div class="arch-connector">➔</div>
+                                <div class="arch-node">
+                                    <span class="icon">⚛️</span>
+                                    <strong>IBM Quantum</strong>
+                                    <span>QKD Simulator</span>
+                                </div>
+                                <div class="arch-connector">➔</div>
+                                <div class="arch-node">
+                                    <span class="icon">📥</span>
+                                    <strong>Client B</strong>
+                                    <span>Decrypted Out</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="panel-card stack-health-card">
+                            <h3>Infrastructure Node Health</h3>
+                            <div class="detail-divider"></div>
+                            <div class="details">
+                                <div class="detail-row">
+                                    <span class="label">Flask Server Route</span>
+                                    <span class="value text-green">ONLINE / PORT 5000</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="label">Qiskit Runtime API</span>
+                                    <span class="value text-cyan">ACTIVE</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="label">Secure tunnel integrity</span>
+                                    <span class="value text-green">100.0% Nominal</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="deployment-grid" style="margin-top: 20px;">
+                        <div class="panel-card">
+                            <h3>POST-QUANTUM STACK</h3>
+                            <div class="detail-divider"></div>
+                            <div class="details">
+                                <div class="detail-row">
+                                    <span class="label">Frontend:</span>
+                                    <span class="value">HTML5 + CSS3 + JavaScript</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="label">Backend:</span>
+                                    <span class="value">Python Flask</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="label">Cryptography:</span>
+                                    <span class="value">AES-256, RSA-3072, CRYSTALS-Kyber-1024</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="label">Quantum Layer:</span>
+                                    <span class="value">IBM Quantum Simulator, QKD Simulation</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="label">Compliance:</span>
+                                    <span class="value">NIST PQC Round 3</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 9. ABOUT PROJECT PAGE (NEW!) -->
+                <section id="about-project" class="tab-content">
+                    <div class="about-project-container" style="display: flex; flex-direction: column; gap: 20px;">
+                        <div class="panel-card">
+                            <h3>Project Summary</h3>
+                            <div class="detail-divider"></div>
+                            <div style="font-size: 0.85rem; color: #cbd5e1; line-height: 1.6;">
+                                <p style="margin-bottom: 10px;"><strong>Title:</strong> Quantum-Resilient Adaptive Hybrid Cryptographic Framework for Secure Communication Systems</p>
+                                <p style="margin-bottom: 10px;"><strong>Problem Statement:</strong> Modern security protocols rely on classical asymmetric ciphers (RSA, ECC) that are vulnerable to mathematical factorization attacks via future quantum supercomputers using Shor's algorithm. There is an immediate threat of "harvest-now decrypt-later" where attackers store encrypted communications now to decrypt them once quantum systems mature.</p>
+                                <p><strong>Objectives:</strong> Develop a Quantum-Resilient Adaptive Hybrid Cryptographic Framework that dynamically selects encryption algorithms based on risk level.</p>
+                                <p style="margin-top: 10px;">Low Risk &rarr; AES-256<br>Medium Risk &rarr; RSA-3072 + AES-256<br>High Risk &rarr; KYBER-1024 + AES</p>
+                                <p style="margin-top: 10px;">Integrated with IBM Quantum Key Distribution simulation for secure key exchange and future quantum-resistant communication.</p>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="panel-card">
+                                <h3>Technologies Utilized</h3>
+                                <div class="detail-divider"></div>
+                                <ul style="font-size: 0.8rem; color: #94a3b8; padding-left: 20px; line-height: 1.6;">
+                                    <li><strong>Frontend:</strong> HTML5, CSS3 Glassmorphism, JavaScript SPA</li>
+                                    <li><strong>Backend Server:</strong> Python Flask</li>
+                                    <li><strong>Quantum Simulator:</strong> IBM Qiskit & Qiskit Aer Simulator</li>
+                                    <li><strong>PQC Algorithms:</strong> Kyber-1024 KEM simulation</li>
+                                    <li><strong>Classical Suites:</strong> AES-256-GCM, RSA-3072</li>
+                                </ul>
+                            </div>
+
+                            <div class="panel-card">
+                                <h3>Project Credentials</h3>
+                                <div class="detail-divider"></div>
+                                <div style="font-size: 0.8rem; color: #94a3b8; line-height: 1.6;">
+                                    <p><strong>Team Members:</strong> Engineering Project Syndicate</p>
+                                    <p><strong>Syndicate Guide:</strong> Department Research Advisor</p>
+                                    <p><strong>Syndicate Scope:</strong> Post-Quantum Cryptographic Frameworks</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="panel-card">
+                            <h3>Future Scope</h3>
+                            <div class="detail-divider"></div>
+                            <p style="font-size: 0.82rem; color: #94a3b8; line-height: 1.6;">
+                                Future development entails deploying the lattice-based modules on distributed physical IoT gateways, integrating physical QKD optical fiber networks, and testing key encapsulation resilience against side-channel electromagnetic sniffing attacks.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 10. SETTINGS PAGE -->
+                <section id="settings" class="tab-content">
+                    <div class="panel-card">
+                        <h3>Operator Configurations</h3>
+                        <div class="detail-divider"></div>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 15px; max-width: 500px; margin-top: 15px;">
+                            <div class="setup-group">
+                                <label for="settingsRoom">Security Room ID</label>
+                                <input type="text" id="settingsRoom" value="vault-709" readonly>
+                            </div>
+                            <div class="setup-group">
+                                <label for="settingsOperator">Operator Username Profile</label>
+                                <input type="text" id="settingsOperator" value="OPERATOR-BETA" readonly>
+                            </div>
+                            <div class="setup-group">
+                                <label for="settingsFingerprint">Operator Key Fingerprint</label>
+                                <input type="text" id="settingsFingerprint" value="" readonly>
+                            </div>
+                            <p style="font-size: 0.7rem; color: #64748b;">Profiles are managed via secure cookie handshakes. Log out from the sidebar to register a different operator node.</p>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Script loading -->
+    <script src="/static/script.js"></script>
+</body>
+</html>

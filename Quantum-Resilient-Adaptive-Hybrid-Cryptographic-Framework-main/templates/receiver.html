@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Shield - Secure Receiver Portal</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .portal-layout {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .receiver-messages {
+            background: rgba(4, 8, 16, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            height: 350px;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.4);
+        }
+        .flow-diagram {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(8, 15, 30, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 10px;
+            overflow-x: auto;
+        }
+        .flow-node {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 10px 16px;
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #94a3b8;
+            transition: all 0.3s ease;
+            position: relative;
+            min-width: 90px;
+        }
+        .flow-node span {
+            display: block;
+            font-size: 0.6rem;
+            color: #64748b;
+            margin-top: 4px;
+            font-weight: normal;
+        }
+        .flow-node.active {
+            border-color: #34d399;
+            color: #34d399;
+            box-shadow: 0 0 15px rgba(52, 211, 153, 0.25);
+            background: rgba(52, 211, 153, 0.05);
+        }
+        .flow-arrow {
+            color: #475569;
+            font-weight: bold;
+            font-size: 1.1rem;
+            animation: pulseArrow 1.5s infinite;
+        }
+        @keyframes pulseArrow {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; color: #34d399; }
+        }
+        .receiver-bubble {
+            background: rgba(16, 26, 48, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 14px 18px;
+            color: #f1f5f9;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: all 0.25s ease;
+        }
+        .receiver-bubble.risk-high {
+            border-left: 4px solid #ef4444;
+            background: rgba(22, 38, 48, 0.8);
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.1);
+        }
+        .receiver-bubble.risk-medium {
+            border-left: 4px solid #f59e0b;
+        }
+        .receiver-bubble.risk-low {
+            border-left: 4px solid #10b981;
+        }
+        .receiver-bubble .msg-header {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #34d399;
+            margin-bottom: 8px;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .receiver-bubble .msg-text {
+            font-size: 0.92rem;
+            line-height: 1.45;
+            margin-bottom: 8px;
+        }
+        .receiver-bubble .msg-ciphertext {
+            font-family: monospace;
+            font-size: 0.72rem;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            margin-bottom: 8px;
+            word-break: break-all;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body class="theme-low">
+    <div class="chat-app">
+        <!-- Top Nav Bar -->
+        <header>
+            <div>
+                <h1>Quantum Shield - Receiver Console</h1>
+                <div class="subtitle">Secure Ephemeral Client B Portal</div>
+            </div>
+            <div class="header-badges">
+                <div class="secure-pill" style="border-color: rgba(0, 243, 255, 0.25); color: #00f3ff;">
+                    <span class="live-dot" style="background: #00f3ff; box-shadow: 0 0 8px #00f3ff;"></span> Room: vault-709
+                </div>
+                <div class="secure-pill" style="border-color: rgba(16, 185, 129, 0.25); color: #00ff66;">
+                    <span class="live-dot" style="background: #00ff66; box-shadow: 0 0 8px #00ff66;"></span> Node: RECEIVER-CLIENT-B
+                </div>
+            </div>
+        </header>
+
+        <div class="portal-layout">
+            <!-- Flow Diagram -->
+            <div class="panel-card">
+                <h3>End-to-End Secure Flow Pipeline</h3>
+                <div class="detail-divider"></div>
+                <div class="flow-diagram">
+                    <div class="flow-node active" id="fn-sender">Sender Browser<span>Client A</span></div>
+                    <div class="flow-arrow">➔</div>
+                    <div class="flow-node" id="fn-flask">Flask Backend<span>Port 5000</span></div>
+                    <div class="flow-arrow">➔</div>
+                    <div class="flow-node" id="fn-selector">Adaptive Selector<span>Decision Engine</span></div>
+                    <div class="flow-arrow">➔</div>
+                    <div class="flow-node" id="fn-encrypt">Encryption Engine<span>AES-256 / RSA-3072 / CRYSTALS-Kyber-1024</span></div>
+                    <div class="flow-arrow">➔</div>
+                    <div class="flow-node" id="fn-quantum">Quantum Layer<span>IBM QKD</span></div>
+                    <div class="flow-arrow">➔</div>
+                    <div class="flow-node" id="fn-tunnel">Secure Tunnel<span>Transit</span></div>
+                    <div class="flow-arrow">➔</div>
+                    <div class="flow-node active" id="fn-receiver">Receiver Browser<span>Client B</span></div>
+                </div>
+            </div>
+
+            <!-- Messages Card -->
+            <div class="panel-card">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="margin: 0;">Real-Time Intercepted Messages</h3>
+                    <span class="live-status"><span class="live-dot"></span> Listening...</span>
+                </div>
+                <div class="detail-divider"></div>
+                <div class="receiver-messages" id="receiverMessages">
+                    <div style="color: #64748b; font-family: monospace; font-size: 0.8rem; text-align: center; margin-top: 100px;">
+                        [Waiting for encrypted incoming packets...]
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const receiverMessages = document.getElementById('receiverMessages');
+        let displayedIds = new Set();
+        
+        async function pollReceiverMessages() {
+            try {
+                const res = await fetch('/messages?room_id=vault-709');
+                const d = await res.json();
+                const messages = d.messages || [];
+                
+                if (messages.length > 0) {
+                    // Remove placeholder if present
+                    if (receiverMessages.querySelector('div[style*="text-align: center"]')) {
+                        receiverMessages.innerHTML = '';
+                    }
+
+                    messages.forEach(m => {
+                        if (!displayedIds.has(m.id)) {
+                            displayedIds.add(m.id);
+                            
+                            const riskClass = m.risk === 'high' ? 'risk-high' : (m.risk === 'medium' ? 'risk-medium' : 'risk-low');
+                            const bubble = document.createElement('div');
+                            bubble.className = `receiver-bubble ${riskClass}`;
+                            
+                            let statusBadges = '';
+                            if (m.risk === 'high') {
+                                statusBadges = `
+                                    <div class="delivery-status">
+                                        <span class="status-badge encrypted">✓ Encrypted</span>
+                                        <span class="status-badge delivered">✓ Delivered</span>
+                                        <span class="status-badge verified">⚛️ Quantum Verified</span>
+                                    </div>
+                                `;
+                            } else if (m.risk === 'medium') {
+                                statusBadges = `
+                                    <div class="delivery-status">
+                                        <span class="status-badge encrypted">✓ Encrypted</span>
+                                        <span class="status-badge delivered">✓ Delivered</span>
+                                        <span class="status-badge secured">🔒 Secured</span>
+                                    </div>
+                                `;
+                            } else {
+                                statusBadges = `
+                                    <div class="delivery-status">
+                                        <span class="status-badge encrypted">✓ Encrypted</span>
+                                        <span class="status-badge delivered">✓ Delivered</span>
+                                    </div>
+                                `;
+                            }
+
+                            const timeStr = new Date(m.ts * 1000).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+                            
+                            bubble.innerHTML = `
+                                <div class="msg-header">
+                                    <span>📩 Incoming Packet #${m.id}</span>
+                                    <span style="font-family: monospace; font-size: 0.65rem; color: #64748b;">${timeStr}</span>
+                                </div>
+                                <div class="msg-ciphertext">Ciphertext: ${(m.ciphertext || '').substring(0, 24)}...</div>
+                                <div class="msg-text"><strong>Decrypted Payload:</strong> ${m.plaintext}</div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                                    ${statusBadges}
+                                    <span style="font-size: 0.65rem; color: #64748b; font-family: monospace;">Algorithm: ${m.algorithm}</span>
+                                </div>
+                            `;
+                            
+                            receiverMessages.appendChild(bubble);
+                            
+                            // Highlight the pipeline nodes dynamically based on risk level
+                            updatePipelineFlow(m);
+                            
+                            // Scroll to bottom
+                            receiverMessages.scrollTop = receiverMessages.scrollHeight;
+                        }
+                    });
+                }
+            } catch(e) {
+                console.error("Polling error in receiver portal:", e);
+            }
+        }
+
+        function updatePipelineFlow(m) {
+            // Reset active nodes (keep sender & receiver active always)
+            document.querySelectorAll('.flow-node').forEach(node => {
+                if (node.id !== 'fn-sender' && node.id !== 'fn-receiver') {
+                    node.classList.remove('active');
+                }
+            });
+
+            // Activate nodes in pipeline
+            document.getElementById('fn-flask').classList.add('active');
+            document.getElementById('fn-selector').classList.add('active');
+            document.getElementById('fn-encrypt').classList.add('active');
+            
+            if (m.risk === 'high') {
+                document.getElementById('fn-quantum').classList.add('active');
+            }
+            document.getElementById('fn-tunnel').classList.add('active');
+        }
+
+        // Poll every 2.5 seconds
+        setInterval(pollReceiverMessages, 2500);
+        pollReceiverMessages();
+    </script>
+</body>
+</html>

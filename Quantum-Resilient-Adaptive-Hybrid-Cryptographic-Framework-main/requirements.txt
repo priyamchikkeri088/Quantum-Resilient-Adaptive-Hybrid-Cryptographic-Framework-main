@@ -1,0 +1,7 @@
+Flask
+pycryptodome
+cryptography
+psutil
+qiskit
+qiskit-aer
+qiskit-ibm-runtime
